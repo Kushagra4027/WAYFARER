@@ -1,0 +1,254 @@
+<%- layout("layouts/boilerplate") -%>
+
+<style>
+  /* FILTERS STYLING */
+  #filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-top: 2rem;
+    justify-content: flex-start;
+    align-items: center;
+  }
+
+  .filter {
+    text-align: center;
+    opacity: 0.7;
+    transition: opacity 0.3s, transform 0.3s, background-color 0.3s;
+    cursor: pointer;
+    padding: 0.5rem 1rem;
+    border-radius: 10px;
+    background-color: #f5f5f5;
+  }
+
+  .filter:hover {
+    opacity: 1;
+    transform: scale(1.05);
+    background-color: #e0e0e0;
+  }
+
+  /* Active filter styling (except All) */
+  .filter.active:not([data-category="all"]) {
+    background-color: #4caf50;
+    color: white;
+    opacity: 1;
+  }
+
+  /* All filter specific styling */
+  .filter[data-category="all"] {
+    background-color: #fe424d;
+    color: white;
+    opacity: 1;
+  }
+
+  .filter[data-category="all"]:hover {
+    background-color: #ff5b65;
+  }
+
+  .filter p {
+    font-size: 0.9rem;
+    margin-top: 0.3rem;
+    font-weight: 500;
+  }
+
+  /* TAX TOGGLE STYLING */
+  .tax-toggle {
+    margin-left: auto; /* Push to right end */
+    display: flex;
+    align-items: center;
+    font-size: 0.9rem;
+  }
+
+  .tax-toggle label {
+    margin-left: 0.5rem;
+    font-weight: 500;
+    color: #333;
+  }
+
+  .form-switch .form-check-input {
+    width: 50px;
+    height: 26px;
+    background-color: #ddd;
+    border-radius: 50px;
+    position: relative;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+
+  /* Switch active color #fe424d */
+  .form-switch .form-check-input:checked {
+    background-color: #fe424d;
+  }
+
+  .form-switch .form-check-input::after {
+    content: "";
+    width: 22px;
+    height: 22px;
+    background-color: white;
+    border-radius: 50%;
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    transition: transform 0.3s;
+  }
+
+  .form-switch .form-check-input:checked::after {
+    transform: translateX(24px);
+  }
+
+  /* LISTINGS CARDS */
+  .listing-card {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .listing-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  }
+
+  .show-img {
+    height: 200px;
+    object-fit: cover;
+    width: 100%;
+  }
+
+  .card-body p {
+    margin: 0;
+  }
+
+  .listing-link {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .tax-text {
+    font-size: 0.85rem;
+    color: #555;
+    margin-left: 0.3rem;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+</style>
+
+<!-- FILTERS -->
+<div id="filters">
+  <div class="filter active" data-category="all">
+    <div><i class="fa-solid fa-list fa-2x"></i></div>
+    <p>All</p>
+  </div>
+  <div class="filter" data-category="trending">
+    <div><i class="fa-solid fa-fire fa-2x"></i></div>
+    <p>Trending</p>
+  </div>
+  <div class="filter" data-category="rooms">
+    <div><i class="fa-solid fa-bed fa-2x"></i></div>
+    <p>Rooms</p>
+  </div>
+  <div class="filter" data-category="iconic">
+    <div><i class="fa-solid fa-mountain-city fa-2x"></i></div>
+    <p>Iconic Cities</p>
+  </div>
+  <div class="filter" data-category="mountains">
+    <div><i class="fa-solid fa-mountain fa-2x"></i></div>
+    <p>Mountains</p>
+  </div>
+  <div class="filter" data-category="castles">
+    <div><i class="fa-solid fa-place-of-worship fa-2x"></i></div>
+    <p>Castles</p>
+  </div>
+  <div class="filter" data-category="pools">
+    <div><i class="fa-solid fa-person-swimming fa-2x"></i></div>
+    <p>Amazing Pools</p>
+  </div>
+  <div class="filter" data-category="camping">
+    <div><i class="fa-solid fa-campground fa-2x"></i></div>
+    <p>Camping</p>
+  </div>
+  <div class="filter" data-category="farms">
+    <div><i class="fa-solid fa-cow fa-2x"></i></div>
+    <p>Farms</p>
+  </div>
+  <div class="filter" data-category="arctic">
+    <div><i class="fa-solid fa-snowflake fa-2x"></i></div>
+    <p>Arctic</p>
+  </div>
+
+  <!-- GST Toggle on the right -->
+  <div class="tax-toggle">
+    <div class="form-check-reverse form-switch">
+      <input
+        class="form-check-input"
+        type="checkbox"
+        role="switch"
+        id="switchCheckDefault"
+      />
+      <label class="form-check-label" for="switchCheckDefault">Show GST</label>
+    </div>
+  </div>
+</div>
+
+<!-- LISTINGS -->
+<div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3 g-3" id="listings-container">
+  <% for (let listing of allListings) { %>
+    <a href="/listings/<%= listing._id %>" class="listing-link col" data-category="<%= listing.category %>">
+      <div class="card listing-card">
+        <img
+          src="<%= listing.image.url %>"
+          class="card-img-top show-img"
+          alt="<%= listing.title %>"
+        />
+        <div class="card-body">
+          <p class="card-text">
+            <b><%= listing.title %></b> <br />
+            &#8377; <span class="listing-price"><%= listing.price.toLocaleString("en-IN") %></span>
+            <span class="tax-text hidden"> +18% GST</span> / night
+          </p>
+        </div>
+      </div>
+    </a>
+  <% } %>
+</div>
+
+<script>
+  const taxSwitch = document.getElementById("switchCheckDefault");
+  const taxTexts = document.querySelectorAll(".tax-text");
+  const filters = document.querySelectorAll(".filter");
+  const listings = document.querySelectorAll("#listings-container .listing-link");
+
+  // TAX TOGGLE FUNCTIONALITY
+  taxSwitch.addEventListener("change", () => {
+    taxTexts.forEach(span => {
+      if (taxSwitch.checked) {
+        span.classList.remove("hidden");
+      } else {
+        span.classList.add("hidden");
+      }
+    });
+  });
+
+  // FILTER FUNCTIONALITY WITH ACTIVE HIGHLIGHT
+  filters.forEach(filter => {
+    filter.addEventListener("click", () => {
+      // Remove active from all
+      filters.forEach(f => f.classList.remove("active"));
+      // Add active to clicked
+      filter.classList.add("active");
+
+      const category = filter.dataset.category;
+      listings.forEach(listing => {
+        if (category === "all" || listing.dataset.category === category) {
+          listing.classList.remove("hidden");
+        } else {
+          listing.classList.add("hidden");
+        }
+      });
+    });
+  });
+</script>
+
+
+
